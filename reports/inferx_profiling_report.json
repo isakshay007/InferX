@@ -1,0 +1,185 @@
+{
+  "metadata": {
+    "tool": "InferX Profiler v0.1",
+    "timestamp": "2026-02-27 17:15:32",
+    "model": "mistralai/Mistral-7B-v0.3",
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "gpu_memory_total_mb": 40960,
+    "pytorch_version": "2.10.0+cu128",
+    "cuda_version": "12.8"
+  },
+  "model_config": {
+    "parameters_m": 7248.0,
+    "num_layers": 32,
+    "hidden_size": 4096,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "head_dim": 128,
+    "intermediate_size": 14336,
+    "vocab_size": 32768,
+    "max_position_embeddings": 32768,
+    "dtype": "float16",
+    "model_weights_mb": 13824.51
+  },
+  "baseline_performance": {
+    "tokens_generated": 100,
+    "total_time_s": 3.474,
+    "throughput_tokens_per_sec": 28.8,
+    "per_token_latency_ms": 34.74,
+    "peak_memory_mb": 13846.3
+  },
+  "component_breakdown": {
+    "description": "GPU time per model component (50 token generation)",
+    "total_gpu_time_ms": 4034.96,
+    "components": {
+      "Attention (total)": {
+        "total_ms": 1941.7,
+        "pct_of_total": 48.1,
+        "num_calls": 1600,
+        "avg_ms": 1.2136
+      },
+      "Attention: Q Projection": {
+        "total_ms": 163.07,
+        "pct_of_total": 4.0,
+        "num_calls": 1600,
+        "avg_ms": 0.1019
+      },
+      "Attention: K Projection": {
+        "total_ms": 133.72,
+        "pct_of_total": 3.3,
+        "num_calls": 1600,
+        "avg_ms": 0.0836
+      },
+      "Attention: V Projection": {
+        "total_ms": 127.76,
+        "pct_of_total": 3.2,
+        "num_calls": 1600,
+        "avg_ms": 0.0799
+      },
+      "Attention: O Projection": {
+        "total_ms": 155.95,
+        "pct_of_total": 3.9,
+        "num_calls": 1600,
+        "avg_ms": 0.0975
+      },
+      "MLP (total)": {
+        "total_ms": 1311.22,
+        "pct_of_total": 32.5,
+        "num_calls": 1600,
+        "avg_ms": 0.8195
+      },
+      "MLP: Gate Projection": {
+        "total_ms": 275.33,
+        "pct_of_total": 6.8,
+        "num_calls": 1600,
+        "avg_ms": 0.1721
+      },
+      "MLP: Up Projection": {
+        "total_ms": 257.13,
+        "pct_of_total": 6.4,
+        "num_calls": 1600,
+        "avg_ms": 0.1607
+      },
+      "MLP: Down Projection": {
+        "total_ms": 240.88,
+        "pct_of_total": 6.0,
+        "num_calls": 1600,
+        "avg_ms": 0.1506
+      },
+      "RMSNorm (input)": {
+        "total_ms": 376.42,
+        "pct_of_total": 9.3,
+        "num_calls": 1600,
+        "avg_ms": 0.2353
+      },
+      "RMSNorm (post-attn)": {
+        "total_ms": 376.13,
+        "pct_of_total": 9.3,
+        "num_calls": 1600,
+        "avg_ms": 0.2351
+      },
+      "Final RMSNorm": {
+        "total_ms": 11.62,
+        "pct_of_total": 0.3,
+        "num_calls": 50,
+        "avg_ms": 0.2324
+      },
+      "Embedding": {
+        "total_ms": 4.06,
+        "pct_of_total": 0.1,
+        "num_calls": 50,
+        "avg_ms": 0.0812
+      },
+      "LM Head": {
+        "total_ms": 13.81,
+        "pct_of_total": 0.3,
+        "num_calls": 50,
+        "avg_ms": 0.2762
+      }
+    }
+  },
+  "prefill_vs_decode": {
+    "prefill": {
+      "input_tokens": 7,
+      "total_time_ms": 80.77,
+      "per_token_ms": 11.54
+    },
+    "decode": {
+      "tokens_generated": 49,
+      "total_time_ms": 3777.71,
+      "per_token_ms": 77.1
+    },
+    "decode_slowdown_factor": 6.7
+  },
+  "roofline_analysis": {
+    "gpu_peak_flops_fp16_tflops": 312,
+    "gpu_peak_bandwidth_gbs": 1555,
+    "ridge_point_flops_per_byte": 200.6,
+    "classification": {
+      "prefill_seq7": "ALL MEMORY-BOUND (arithmetic intensity 7.0 << ridge point 200.6)",
+      "decode_batch1": "ALL MEMORY-BOUND (arithmetic intensity 1.0 << ridge point 200.6)"
+    },
+    "key_insight": "During decode, all operations are memory-bandwidth-bound. The GPU's 312 TFLOPS compute is severely underutilized. Reducing memory reads (via INT8 quantization) directly improves throughput."
+  },
+  "kv_cache_analysis": {
+    "kv_cache_dtype": "float16",
+    "bytes_per_element": 2,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "num_layers": 32,
+    "per_token_kv_bytes": 262144,
+    "scaling": {
+      "at_1k_tokens_mb": 125.0,
+      "at_4k_tokens_mb": 512.0,
+      "at_32k_tokens_mb": 4096.0
+    },
+    "max_context_kv_mb": 4096.0,
+    "max_kv_as_pct_of_weights": 29.6,
+    "concurrent_requests_fp16": 6,
+    "concurrent_requests_int8": 13,
+    "int8_throughput_improvement": "2.2x"
+  },
+  "optimization_opportunities": [
+    {
+      "rank": 1,
+      "target": "KV Cache Quantization (INT8)",
+      "component": "Component 2",
+      "estimated_impact": "2x memory reduction, 2.2x concurrent request capacity",
+      "rationale": "KV cache is 29.6% of weights at max context. INT8 halves memory reads, directly improving memory-bound decode throughput."
+    },
+    {
+      "rank": 2,
+      "target": "Paged KV Cache Memory Management",
+      "component": "Component 3",
+      "estimated_impact": "Eliminate ~60% memory waste from pre-allocation",
+      "rationale": "Default allocation reserves max_seq_len per request. Paging allocates on-demand, reducing waste from ~60% to ~4% (vLLM paper)."
+    },
+    {
+      "rank": 3,
+      "target": "RMSNorm Kernel Fusion",
+      "component": "Future optimization",
+      "estimated_impact": "Reduce 18.6% of GPU time spent on norms",
+      "rationale": "RMSNorm is purely memory-bound (0.7 FLOPs/byte). Fusing with adjacent operations would reduce memory round-trips."
+    }
+  ]
+}

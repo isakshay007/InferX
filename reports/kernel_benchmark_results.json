@@ -1,0 +1,89 @@
+{
+  "metadata": {
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "peak_bandwidth_gbs": 1555,
+    "batch": 1,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "dtype_input": "float16",
+    "dtype_output": "int8",
+    "n_iters": 200
+  },
+  "quantize_benchmarks": {
+    "seq_64": {
+      "naive_ms": 0.028,
+      "naive_bw_gbs": 7.0,
+      "naive_pct_peak": 0.4,
+      "tiled_ms": 0.028,
+      "tiled_bw_gbs": 7.0,
+      "tiled_pct_peak": 0.4,
+      "speedup": 1.0
+    },
+    "seq_128": {
+      "naive_ms": 0.026,
+      "naive_bw_gbs": 15.3,
+      "naive_pct_peak": 1.0,
+      "tiled_ms": 0.02,
+      "tiled_bw_gbs": 19.8,
+      "tiled_pct_peak": 1.3,
+      "speedup": 1.3
+    },
+    "seq_256": {
+      "naive_ms": 0.063,
+      "naive_bw_gbs": 12.5,
+      "naive_pct_peak": 0.8,
+      "tiled_ms": 0.031,
+      "tiled_bw_gbs": 25.8,
+      "tiled_pct_peak": 1.7,
+      "speedup": 2.1
+    },
+    "seq_512": {
+      "naive_ms": 0.192,
+      "naive_bw_gbs": 8.2,
+      "naive_pct_peak": 0.5,
+      "tiled_ms": 0.048,
+      "tiled_bw_gbs": 32.5,
+      "tiled_pct_peak": 2.1,
+      "speedup": 4.0
+    },
+    "seq_1024": {
+      "naive_ms": 0.688,
+      "naive_bw_gbs": 4.6,
+      "naive_pct_peak": 0.3,
+      "tiled_ms": 0.054,
+      "tiled_bw_gbs": 58.6,
+      "tiled_pct_peak": 3.8,
+      "speedup": 12.8
+    },
+    "seq_2048": {
+      "naive_ms": 2.108,
+      "naive_bw_gbs": 3.0,
+      "naive_pct_peak": 0.2,
+      "tiled_ms": 0.095,
+      "tiled_bw_gbs": 66.0,
+      "tiled_pct_peak": 4.2,
+      "speedup": 22.1
+    }
+  },
+  "dequantize_benchmark_seq1024": {
+    "naive_ms": 0.011,
+    "naive_bw_gbs": 275.9,
+    "naive_pct_peak": 17.7,
+    "tiled_ms": 0.04,
+    "tiled_bw_gbs": 79.4,
+    "tiled_pct_peak": 5.1
+  },
+  "correctness": {
+    "cosine_similarity": 0.999998,
+    "max_absolute_error": 0.023438,
+    "mean_absolute_error": 0.001124,
+    "compression_ratio": 1.97
+  },
+  "key_insights": [
+    "Naive kernel bandwidth DECREASES with seq_len because redundant global memory reads scale linearly with sequence length",
+    "Tiled kernel bandwidth INCREASES with seq_len because shared memory reduction eliminates redundancy",
+    "22.1x speedup at seq_len=2048 demonstrates the critical importance of shared memory for reduction operations",
+    "Dequantize naive is faster than tiled because dequant needs no min/max reduction \u2014 it's a simple per-element operation",
+    "Both kernels achieve <5% of A100 peak bandwidth \u2014 significant room for optimization in Kernels 3 (coarsened) and 4 (vectorized)"
+  ]
+}
